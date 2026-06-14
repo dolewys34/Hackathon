@@ -1,0 +1,35 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Aegis Zero Trust Assessment
+    triggerQueries:
+      - corre el assessment
+      - corre el assessment de seguridad
+      - evalúa mi seguridad
+      - evalúa seguridad
+      - evaluación zero trust
+      - zero trust
+      - reporte zero trust
+      - assessment de seguridad
+      - brechas críticas
+      - postura de seguridad
+      - run assessment
+
+  actions:
+    - kind: SendActivity
+      id: sendIntro
+      activity: |-
+        🛡️ **Aegis — Zero Trust Advisor**
+        He recibido tu solicitud de evaluación **Zero Trust** de Microsoft 365.
+
+    - kind: SendActivity
+      id: sendScope
+      activity: |-
+        Evalúo 7 componentes — **Entra ID · Intune · Purview · Defender for Endpoint · Office 365 · Cloud Apps · Identity** — contra los pilares Zero Trust, con recomendaciones priorizadas del cerebro multi-agente en **Azure AI Foundry** (Foundry IQ, con citas).
+
+    - kind: SendActivity
+      id: sendNote
+      activity: |-
+        ⚙️ Conectando con el motor de evaluación para traerte el **score global, los hallazgos críticos y el enlace al reporte completo**…

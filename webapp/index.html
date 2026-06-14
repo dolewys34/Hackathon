@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aegis — Zero Trust Command Center</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+:root{--bg:#0b1220;--panel:#121b2e;--panel2:#16233c;--border:#23304b;--ink:#e6edf6;--muted:#8aa0c0;
+--blue:#3b9bff;--teal:#2fd9c5;--green:#3fcf6b;--orange:#ff9d4d;--red:#ff5d6c;--yellow:#ffd166}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Inter,sans-serif;background:radial-gradient(ellipse at 70% -10%,#16233c,#0b1220);color:var(--ink);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 26px;border-bottom:1px solid var(--border)}
+.brand{font-size:19px;font-weight:800;display:flex;gap:10px;align-items:center}
+.brand small{font-weight:400;color:var(--muted);font-size:12px}
+.right{display:flex;gap:10px;align-items:center}
+.badge{background:rgba(255,209,102,.12);color:var(--yellow);border:1px solid rgba(255,209,102,.3);padding:4px 12px;border-radius:50px;font-size:12px;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 26px}
+.hero{display:flex;gap:24px;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px 26px;margin-bottom:22px;flex-wrap:wrap}
+.score{text-align:center;min-width:140px}.score .n{font-size:60px;font-weight:800;line-height:1}.score .l{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}.score .cls{font-weight:700;margin-top:4px}
+.pillbars{flex:1;min-width:280px}.pb{display:flex;align-items:center;gap:10px;margin:4px 0;font-size:12px}
+.pb b{width:96px;color:var(--muted)}.pb .track{flex:1;height:7px;background:#0c1526;border-radius:5px;overflow:hidden}.pb .fill{height:100%}
+.cta{display:flex;flex-direction:column;gap:10px}
+.btn{background:linear-gradient(120deg,#1e6fff,#3b9bff);color:#fff;border:none;padding:13px 20px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px}
+.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--ink)}
+.gridhead{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:8px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}}
+.agent{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;position:relative;overflow:hidden;transition:.2s}
+.agent .ic{font-size:26px}.agent .nm{font-weight:700;margin-top:6px;font-size:14px}.agent .cat{color:var(--muted);font-size:11px}
+.agent .sc{font-size:30px;font-weight:800;margin-top:8px}
+.agent .meta{display:flex;gap:8px;margin-top:6px;font-size:11px;color:var(--muted)}
+.agent .rl{position:absolute;top:14px;right:14px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:50px;text-transform:uppercase}
+.agent a{color:var(--blue);font-size:12px;text-decoration:none;display:inline-block;margin-top:10px}
+.agent.run{border-color:var(--blue)}.agent.run::after{content:"🔄 analyzing…";position:absolute;inset:0;background:rgba(11,18,32,.82);display:flex;align-items:center;justify-content:center;color:var(--blue);font-weight:700;font-size:13px;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:.65}50%{opacity:1}}
+.result{margin-top:22px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px 26px;display:none}
+.result.show{display:block}
+.result h2{font-size:16px;margin:14px 0 6px;color:var(--blue)}.result h3,.result h4{font-size:14px;margin:12px 0 5px}
+.result ul{margin:6px 0 6px 20px}.result strong{color:#bcd4ff}.result hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{background:rgba(47,217,197,.1);border:1px solid rgba(47,217,197,.3);color:var(--teal);font-size:11px;font-weight:600;padding:3px 10px;border-radius:50px}
+.status{color:var(--muted);font-size:13px;margin-top:10px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-right:4px;animation:pulse 1.2s infinite}
+</style></head>
+<body>
+<header>
+  <div class="brand">🛡️ Aegis <small>· Zero Trust Command Center · Microsoft security stack · Foundry IQ + Work IQ</small></div>
+  <div class="right"><span class="badge">⚠ Synthetic demo data</span></div>
+</header>
+<div class="wrap">
+  <div class="hero">
+    <div class="score"><div class="n" id="gScore">—</div><div class="l">Zero Trust Score</div><div class="cls" id="gCls"></div></div>
+    <div class="pillbars" id="pillbars"></div>
+    <div class="cta">
+      <button class="btn" id="runBtn" onclick="runAssess()">▶ Run multi-agent assessment</button>
+      <a class="btn ghost" href="/report/zero-trust" target="_blank">📄 Open Zero Trust report</a>
+    </div>
+  </div>
+  <div class="gridhead">Security component agents</div>
+  <div class="grid" id="agents"></div>
+  <div class="result" id="result"></div>
+</div>
+<script>
+const RC=l=>({Critical:'#ff5d6c',Elevated:'#ff9d4d',Moderate:'#ffd166',Low:'#3fcf6b'}[l]||'#8aa0c0');
+let COMPS=[];
+async function load(){
+  const d=await (await fetch('/api/overview')).json();
+  document.getElementById('gScore').textContent=d.globalScore;
+  document.getElementById('gScore').style.color=RC(d.riskLevel);
+  document.getElementById('gCls').textContent=d.riskLevel+' risk';
+  document.getElementById('gCls').style.color=RC(d.riskLevel);
+  document.getElementById('pillbars').innerHTML=d.pillars.map(p=>`<div class="pb"><b>${p.pillar}</b>
+    <div class="track"><div class="fill" style="width:${p.score||0}%;background:${RC(p.score===null?'':p.score>=60?'Low':p.score>=40?'Elevated':'Critical')}"></div></div>
+    <span style="width:42px;text-align:right">${p.score===null?'N/A':p.score}</span></div>`).join('');
+  COMPS=d.components;
+  document.getElementById('agents').innerHTML=d.components.map(c=>`<div class="agent" id="a-${c.key}">
+    <span class="rl" style="color:${RC(c.riskLevel)};background:${RC(c.riskLevel)}22">${c.riskLevel}</span>
+    <div class="ic">${c.icon}</div><div class="nm">${c.name}</div><div class="cat">${c.category}</div>
+    <div class="sc" style="color:${RC(c.riskLevel)}">${c.score}<span style="font-size:13px;color:var(--muted)">/100</span></div>
+    <div class="meta">⛔ ${c.counts.critical} crit · ⚠ ${c.counts.high} high · ${c.counts.fail}/${c.counts.total} fail</div>
+    <a href="/report/${c.key}" target="_blank">View component report →</a></div>`).join('');
+}
+async function runAssess(){
+  const btn=document.getElementById('runBtn'); btn.disabled=true; btn.textContent='🔄 Agents working…';
+  COMPS.forEach(c=>document.getElementById('a-'+c.key).classList.add('run'));
+  const res=document.getElementById('result'); res.className='result show';
+  res.innerHTML='<div class="status"><span class="dot"></span>Zero Trust orchestrator delegating to 7 component agents (Foundry IQ retrieval) — this runs the real multi-agent workflow, ~2-4 min…</div>';
+  try{
+    const r=await (await fetch('/api/assess',{method:'POST'})).json();
+    COMPS.forEach(c=>document.getElementById('a-'+c.key).classList.remove('run'));
+    const agents=(r.agents_used||[]).map(a=>`<span class="chip">${a}</span>`).join('');
+    res.innerHTML=`${agents?`<div class="chips">🤖 agents invoked: ${agents}</div>`:''}
+      <div>${marked.parse(r.output||('⚠️ '+(r.error||'no output')))}</div>
+      ${r.thread_id?`<div class="status">Foundry thread: <code>${r.thread_id}</code></div>`:''}`;
+  }catch(e){ COMPS.forEach(c=>document.getElementById('a-'+c.key).classList.remove('run')); res.innerHTML='⚠️ '+e; }
+  btn.disabled=false; btn.textContent='▶ Run multi-agent assessment';
+}
+load();
+</script>
+</body></html>

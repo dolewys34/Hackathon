@@ -1,0 +1,41 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Greeting
+    triggerQueries:
+      - hola
+      - buenas
+      - buenos días
+      - buenas tardes
+      - hey
+      - hello
+      - hi
+      - ayuda
+      - qué puedes hacer
+      - que haces
+      - quién eres
+      - menú
+      - opciones
+      - empezar
+      - inicio
+      - guíame
+  actions:
+    - kind: InvokeFlowAction
+      id: invokeWelcome
+      input:
+        binding:
+          question: ="__welcome__"
+          user: =System.User.DisplayName
+      output:
+        binding:
+          cardJson: Topic.cardJson
+      flowId: "<flow-workflow-id>"
+
+    - kind: SendActivity
+      id: sendWelcome
+      activity:
+        attachments:
+          - kind: AdaptiveCardTemplate
+            cardContent: =Topic.cardJson

@@ -1,0 +1,54 @@
+# ─── Secrets & local config (NEVER commit) ───────────────────────────
+.env
+.env.*
+*.env
+local.settings.json
+function/local.settings.json
+*.pem
+*.key
+secrets.json
+**/appsettings.local.json
+
+# Live deployment dossier — real tenant/subscription/resource IDs + token commands.
+# Keep it LOCAL for ops; do not publish (protect confidential information).
+copilot/DEPLOYMENT-STATE.md
+
+# ─── Python ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+ENV/
+.Python
+pip-log.txt
+
+# ─── Azure Functions ─────────────────────────────────────────────────
+bin/
+obj/
+.azurefunctions/
+function/engine/
+function/report/
+function/data/
+# ^ these are copied in at deploy time by deploy.sh; keep the source of truth at repo root
+
+# ─── Generated reports / output ──────────────────────────────────────
+report/out/*.html
+function/report/out/*.html
+
+# ─── Tooling / IDE / OS ──────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+node_modules/
+
+# ─── Azure / CLI artifacts ───────────────────────────────────────────
+.azure/
+*.publishsettings

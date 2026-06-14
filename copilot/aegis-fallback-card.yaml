@@ -1,0 +1,21 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnUnknownIntent
+  id: main
+  actions:
+    - kind: InvokeFlowAction
+      id: invokeAsk
+      input:
+        binding:
+          question: =System.Activity.Text
+      output:
+        binding:
+          cardJson: Topic.cardJson
+      flowId: "<flow-workflow-id>"
+
+    - kind: SendActivity
+      id: sendCard
+      activity:
+        attachments:
+          - kind: AdaptiveCardTemplate
+            cardContent: =ParseJSON(Topic.cardJson)

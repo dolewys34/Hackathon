@@ -1,0 +1,72 @@
+# Custom Connector para Microsoft Copilot Studio (Swagger 2.0 — Power Platform).
+# Importar en: Copilot Studio / Power Apps → Custom connectors → Import OpenAPI file.
+# Apuntar el host a tu Azure Function y configurar la API key (x-functions-key).
+swagger: "2.0"
+info:
+  title: Aegis Zero Trust Assessor
+  description: >
+    Runs a multi-agent Zero Trust security posture assessment across the Microsoft security stack
+    (Entra, Intune, Purview, Defender for Endpoint/Office365/Cloud Apps/Identity) and returns a
+    summary plus a link to the full report. Brain: Azure AI Foundry (multi-agent + Foundry IQ).
+  version: "1.0.0"
+host: <your-function-app>.azurewebsites.net
+basePath: /api
+schemes:
+  - https
+consumes:
+  - application/json
+produces:
+  - application/json
+securityDefinitions:
+  apiKeyHeader:
+    type: apiKey
+    in: header
+    name: x-functions-key
+security:
+  - apiKeyHeader: []
+paths:
+  /assess:
+    post:
+      operationId: runAssessment
+      summary: Run a Zero Trust security assessment
+      description: Runs the assessment and returns the score, an executive summary, top findings and a report link.
+      parameters:
+        - in: query
+          name: component
+          required: false
+          type: string
+          description: "Optional component key: entra, intune, purview, mde, mdo, mdca, mdi. Empty = unified Zero Trust."
+          x-ms-summary: Component (optional)
+      responses:
+        "200":
+          description: Assessment result
+          schema:
+            $ref: "#/definitions/AssessResult"
+  /health:
+    get:
+      operationId: health
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+definitions:
+  AssessResult:
+    type: object
+    properties:
+      globalScore:
+        type: integer
+        x-ms-summary: Zero Trust score
+      riskLevel:
+        type: string
+        x-ms-summary: Risk level
+      summary:
+        type: string
+        x-ms-summary: Executive summary
+      reportUrl:
+        type: string
+        x-ms-summary: Full report link
+      topFindings:
+        type: array
+        items:
+          type: string
+        x-ms-summary: Top findings

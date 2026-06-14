@@ -1,0 +1,40 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Aegis Zero Trust Assessment
+    triggerQueries:
+      - corre el assessment
+      - corre el assessment de seguridad
+      - evalúa mi seguridad
+      - evalúa seguridad
+      - evaluación zero trust
+      - zero trust
+      - reporte zero trust
+      - assessment de seguridad
+      - brechas críticas
+      - postura de seguridad
+      - run assessment
+
+  actions:
+    - kind: SendActivity
+      id: sendStart
+      activity: 🛡️ Ejecutando el assessment **Zero Trust** con el cerebro multi-agente de Azure AI Foundry… dame unos segundos.
+
+    - kind: InvokeFlowAction
+      id: invokeAegisFlow
+      input:
+        binding:
+          request_text: =System.Activity.Text
+      output:
+        binding:
+          cardJson: Topic.cardJson
+      flowId: "<flow-workflow-id>"
+
+    - kind: SendActivity
+      id: sendCard
+      activity:
+        attachments:
+          - kind: AdaptiveCardTemplate
+            cardContent: =ParseJSON(Topic.cardJson)

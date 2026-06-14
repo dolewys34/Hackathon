@@ -1,0 +1,15 @@
+{
+  "endpoint": "https://<your-foundry-resource>.services.ai.azure.com/api/projects/<your-foundry-project>",
+  "model": "gpt-4o",
+  "specialist_model": "gpt-4.1-mini",
+  "agents": {
+    "entra": "asst_<entra-agent-id>",
+    "intune": "asst_<intune-agent-id>",
+    "purview": "asst_<purview-agent-id>",
+    "mde": "asst_<mde-agent-id>",
+    "mdo": "asst_<mdo-agent-id>",
+    "mdca": "asst_<mdca-agent-id>",
+    "mdi": "asst_<mdi-agent-id>",
+    "orchestrator": "asst_<orchestrator-agent-id>"
+  }
+}

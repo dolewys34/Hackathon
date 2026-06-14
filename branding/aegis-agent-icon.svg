@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>Aegis Zero Trust Advisor icon</title>
+  <defs>
+    <mask id="aegis-check-cutout">
+      <rect width="512" height="512" fill="#ffffff"/>
+      <path
+        d="M319 322 L329 333 L347 309"
+        stroke="#000000"
+        stroke-width="10"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </mask>
+  </defs>
+  <g mask="url(#aegis-check-cutout)">
+    <path
+      d="M256 48 L388 100 L366 310 C360 367 312 421 256 456 C200 421 152 367 146 310 L124 100 Z"
+      stroke="#ffffff"
+      stroke-width="28"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M184 190 H328"
+      stroke="#ffffff"
+      stroke-width="22"
+      stroke-linecap="round"
+    />
+    <path
+      d="M184 256 H328"
+      stroke="#ffffff"
+      stroke-width="22"
+      stroke-linecap="round"
+    />
+    <path
+      d="M184 322 H260"
+      stroke="#ffffff"
+      stroke-width="22"
+      stroke-linecap="round"
+    />
+    <circle cx="332" cy="322" r="22" fill="#ffffff"/>
+  </g>
+</svg>

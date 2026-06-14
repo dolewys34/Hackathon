@@ -1,0 +1,18 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnUnknownIntent
+  id: main
+  actions:
+    - kind: InvokeFlowAction
+      id: invokeAsk
+      input:
+        binding:
+          question: =System.Activity.Text
+      output:
+        binding:
+          displayText: Topic.displayText
+      flowId: "<flow-workflow-id>"
+
+    - kind: SendActivity
+      id: sendAnswer
+      activity: "{Topic.displayText}"

@@ -1,0 +1,16 @@
+kind: TaskDialog
+modelDisplayName: Aegis Zero Trust Assess Tool
+modelDescription: Ejecuta el assessment Zero Trust de Microsoft 365 y devuelve score, hallazgos críticos y enlace al reporte.
+inputs:
+  - kind: AutomaticTaskInput
+    propertyName: request_text
+    name: request text
+    description: El texto de la solicitud del usuario.
+    entity: StringPrebuiltEntity
+action:
+  kind: InvokeFlowTaskAction
+  flowId: <flow-workflow-id>
+  connectionProperties:
+    $kind: ConnectionProperties
+    mode: Invoker
+outputMode: All

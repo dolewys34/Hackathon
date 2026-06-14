@@ -1,0 +1,18 @@
+{
+  "properties": {
+    "connectionParameters": {
+      "api_key": {
+        "type": "securestring",
+        "uiDefinition": {
+          "displayName": "Function key (x-functions-key)",
+          "description": "Clave de la Azure Function <your-function-app>",
+          "tooltip": "Pega la default function key",
+          "constraints": { "tabIndex": 2, "clearText": false, "required": "true" }
+        }
+      }
+    },
+    "iconBrandColor": "#0078d4",
+    "capabilities": [],
+    "policyTemplateInstances": []
+  }
+}

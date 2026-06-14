@@ -1,0 +1,250 @@
+{
+  "_comment": "Power Automate flow — Aegis Zero Trust Assess Tool (VirtualAgent). Llama a la Azure Function y devuelve displayText listo para mostrar. Construye displayText en el flow (desde summary+reportUrl que la Function ya devuelve), o usa el displayText de la Function si existe (coalesce).",
+  "properties": {
+    "displayName": "Aegis-ZeroTrust-AssessTool",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {},
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "VirtualAgent",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "request_text": {
+                  "type": "string",
+                  "description": "Texto original del usuario",
+                  "title": "request_text",
+                  "x-ms-dynamically-added": true,
+                  "x-ms-content-hint": "TEXT"
+                },
+                "question": {
+                  "type": "string",
+                  "description": "Pregunta libre para el cerebro conversacional (si viene, llama /api/ask)",
+                  "title": "question",
+                  "x-ms-dynamically-added": true,
+                  "x-ms-content-hint": "TEXT"
+                },
+                "user": {
+                  "type": "string",
+                  "description": "Nombre del usuario (para saludo personalizado)",
+                  "title": "user",
+                  "x-ms-dynamically-added": true,
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "Call_Aegis_Function": {
+          "type": "Http",
+          "runAfter": {},
+          "inputs": {
+            "method": "POST",
+            "uri": "@{if(empty(triggerBody()?['question']), 'https://<your-function-app>.azurewebsites.net/api/assess?code=<FUNCTION_KEY>', concat('https://<your-function-app>.azurewebsites.net/api/ask?code=<FUNCTION_KEY>&q=', encodeUriComponent(triggerBody()?['question']), '&user=', encodeUriComponent(coalesce(triggerBody()?['user'], ''))))}",
+            "headers": {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            "body": {},
+            "retryPolicy": {
+              "type": "fixed",
+              "count": 2,
+              "interval": "PT5S"
+            }
+          }
+        },
+        "Parse_Response": {
+          "type": "ParseJson",
+          "runAfter": {
+            "Call_Aegis_Function": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "content": "@body('Call_Aegis_Function')",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "globalScore": {
+                  "type": "integer"
+                },
+                "riskLevel": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "reportUrl": {
+                  "type": "string"
+                },
+                "displayText": {
+                  "type": "string"
+                },
+                "cardJson": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "Build_Display": {
+          "type": "Compose",
+          "runAfter": {
+            "Parse_Response": [
+              "Succeeded"
+            ]
+          },
+          "inputs": "@concat(body('Parse_Response')?['summary'], decodeUriComponent('%0A%0A'), decodeUriComponent('%F0%9F%93%84'), ' [Ver reporte completo](', body('Parse_Response')?['reportUrl'], ')')"
+        },
+        "Handle_Error": {
+          "type": "Compose",
+          "runAfter": {
+            "Call_Aegis_Function": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "inputs": {
+            "globalScore": 0,
+            "riskLevel": "error",
+            "summary": "No se pudo conectar con el motor de evaluación Aegis.",
+            "reportUrl": "",
+            "displayText": "No pude conectar con el motor de evaluación Aegis en este momento. Intenta de nuevo en unos segundos.",
+            "cardJson": "{\"type\": \"AdaptiveCard\", \"$schema\": \"http://adaptivecards.io/schemas/adaptive-card.json\", \"version\": \"1.5\", \"body\": [{\"type\": \"TextBlock\", \"wrap\": true, \"text\": \"⚠️ No pude conectar con el motor de evaluación Aegis. Intenta de nuevo en unos segundos.\"}], \"actions\": []}"
+          }
+        },
+        "Respond_Success": {
+          "runAfter": {
+            "Build_Display": [
+              "Succeeded"
+            ]
+          },
+          "type": "Response",
+          "kind": "VirtualAgent",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "displayText": "@{coalesce(body('Parse_Response')?['displayText'], outputs('Build_Display'))}",
+              "globalScore": "@{body('Parse_Response')?['globalScore']}",
+              "riskLevel": "@{body('Parse_Response')?['riskLevel']}",
+              "summary": "@{body('Parse_Response')?['summary']}",
+              "reportUrl": "@{body('Parse_Response')?['reportUrl']}",
+              "cardJson": "@{body('Parse_Response')?['cardJson']}"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "displayText": {
+                  "title": "displayText",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "globalScore": {
+                  "title": "globalScore",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "riskLevel": {
+                  "title": "riskLevel",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "summary": {
+                  "title": "summary",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "reportUrl": {
+                  "title": "reportUrl",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "cardJson": {
+                  "title": "cardJson",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              }
+            }
+          }
+        },
+        "Respond_Error": {
+          "runAfter": {
+            "Handle_Error": [
+              "Succeeded"
+            ]
+          },
+          "type": "Response",
+          "kind": "VirtualAgent",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "displayText": "@{outputs('Handle_Error')?['displayText']}",
+              "globalScore": "@{outputs('Handle_Error')?['globalScore']}",
+              "riskLevel": "@{outputs('Handle_Error')?['riskLevel']}",
+              "summary": "@{outputs('Handle_Error')?['summary']}",
+              "reportUrl": "@{outputs('Handle_Error')?['reportUrl']}",
+              "cardJson": "@{outputs('Handle_Error')?['cardJson']}"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "displayText": {
+                  "title": "displayText",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "globalScore": {
+                  "title": "globalScore",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "riskLevel": {
+                  "title": "riskLevel",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "summary": {
+                  "title": "summary",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "reportUrl": {
+                  "title": "reportUrl",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "cardJson": {
+                  "title": "cardJson",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "state": "Started"
+  }
+}

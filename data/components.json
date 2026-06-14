@@ -1,0 +1,89 @@
+{
+  "org": "Northwind Synthetic Corp",
+  "domain": "northwind-synth.example",
+  "tenantUsers": 1240,
+  "note": "100% SYNTHETIC data for demonstration. No real tenants, users, or PII.",
+  "zeroTrustPillars": ["Identity", "Endpoints", "Apps", "Data", "Infrastructure", "Network"],
+  "components": [
+    {
+      "key": "entra", "name": "Microsoft Entra ID", "icon": "🔑", "category": "Identity",
+      "summary": {"Users": 1240, "Admins": 8, "Global Admins": 5, "MFA coverage": "62%", "CA policies": 9, "Guests": 84},
+      "controls": [
+        {"id": "ENT-01", "title": "MFA enforced for all administrators", "status": "fail", "severity": "critical", "pillar": "Identity", "detail": "2 of 8 admin accounts (incl. Global Admins) have no MFA.", "remediation": "Enforce phishing-resistant MFA for every privileged account."},
+        {"id": "ENT-02", "title": "Global Admins limited & PIM-managed", "status": "partial", "severity": "high", "pillar": "Identity", "detail": "5 permanent Global Admins, none Just-In-Time via PIM.", "remediation": "Reduce to 2-3 and make eligible via PIM (JIT)."},
+        {"id": "ENT-03", "title": "Legacy authentication blocked", "status": "fail", "severity": "critical", "pillar": "Identity", "detail": "Block-legacy-auth policy is disabled; legacy protocols bypass MFA.", "remediation": "Enable the block-legacy-auth Conditional Access policy."},
+        {"id": "ENT-04", "title": "Conditional Access baseline enforced", "status": "partial", "severity": "high", "pillar": "Identity", "detail": "Core MFA policies are in report-only (not enforcing).", "remediation": "Move report-only policies to production after validation."},
+        {"id": "ENT-05", "title": "Identity Protection risk policies", "status": "fail", "severity": "high", "pillar": "Identity", "detail": "Entra ID P2 licensed but user/sign-in risk policies are off.", "remediation": "Enable risk-based policies in Identity Protection."},
+        {"id": "ENT-06", "title": "Phishing-resistant / passwordless auth", "status": "fail", "severity": "medium", "pillar": "Identity", "detail": "FIDO2 / Windows Hello for Business not enabled.", "remediation": "Roll out FIDO2 keys for admins and passwordless for users."}
+      ]
+    },
+    {
+      "key": "intune", "name": "Microsoft Intune", "icon": "💻", "category": "Devices",
+      "summary": {"Managed devices": 980, "Compliant": "82%", "Encrypted": "88%", "Compliance policies": 6, "Config profiles": 14, "MAM policies": 1},
+      "controls": [
+        {"id": "INT-01", "title": "Device compliance policies enforced", "status": "pass", "severity": "high", "pillar": "Endpoints", "detail": "Compliance policies applied to all platforms.", "remediation": "Maintain and review quarterly."},
+        {"id": "INT-02", "title": "Disk encryption required (BitLocker/FileVault)", "status": "partial", "severity": "high", "pillar": "Endpoints", "detail": "12% of managed devices are unencrypted.", "remediation": "Enforce encryption via compliance + remediate non-compliant devices."},
+        {"id": "INT-03", "title": "App protection policies (MAM)", "status": "fail", "severity": "high", "pillar": "Data", "detail": "Only 1 MAM policy; BYOD data not protected on most apps.", "remediation": "Deploy app protection policies for Office mobile apps (BYOD)."},
+        {"id": "INT-04", "title": "OS update rings configured", "status": "pass", "severity": "medium", "pillar": "Endpoints", "detail": "Update rings deployed for Windows and mobile.", "remediation": "Keep rings current; monitor patch compliance."},
+        {"id": "INT-05", "title": "Enrollment restrictions", "status": "partial", "severity": "medium", "pillar": "Endpoints", "detail": "Personal device enrollment allowed without restriction.", "remediation": "Restrict personal enrollment; require corporate or MAM."},
+        {"id": "INT-06", "title": "Non-compliant devices remediated", "status": "fail", "severity": "high", "pillar": "Endpoints", "detail": "18% non-compliant devices still have access.", "remediation": "Block non-compliant devices via Conditional Access."}
+      ]
+    },
+    {
+      "key": "purview", "name": "Microsoft Purview", "icon": "📋", "category": "Data",
+      "summary": {"Sensitivity labels": 6, "Active DLP policies": 0, "Retention policies": 4, "Audit": "On", "Insider risk": "Off"},
+      "controls": [
+        {"id": "PUR-01", "title": "DLP policies for sensitive data", "status": "fail", "severity": "critical", "pillar": "Data", "detail": "No active DLP policies; PII/financial data can leave uncontrolled.", "remediation": "Deploy DLP across Exchange, SharePoint, OneDrive, Teams, endpoints."},
+        {"id": "PUR-02", "title": "Sensitivity labels published & auto-labeling", "status": "partial", "severity": "high", "pillar": "Data", "detail": "6 labels exist but auto-labeling and mandatory labeling are off.", "remediation": "Publish labels with auto-labeling for sensitive content."},
+        {"id": "PUR-03", "title": "Retention & lifecycle policies", "status": "pass", "severity": "medium", "pillar": "Data", "detail": "Retention policies cover mail and SharePoint.", "remediation": "Review retention scope annually."},
+        {"id": "PUR-04", "title": "Unified audit logging", "status": "pass", "severity": "medium", "pillar": "Data", "detail": "Audit logging enabled tenant-wide.", "remediation": "Ensure long-term audit retention for investigations."},
+        {"id": "PUR-05", "title": "Insider risk management", "status": "fail", "severity": "medium", "pillar": "Data", "detail": "Insider risk policies not configured.", "remediation": "Configure insider-risk policies for data exfiltration signals."}
+      ]
+    },
+    {
+      "key": "mde", "name": "Defender for Endpoint", "icon": "🛡️", "category": "Endpoints",
+      "summary": {"Onboarded": "74%", "Exposure score": 45, "Critical vulns": 23, "Open alerts": 7, "ASR rules": "Audit"},
+      "controls": [
+        {"id": "MDE-01", "title": "All endpoints onboarded to MDE", "status": "partial", "severity": "high", "pillar": "Endpoints", "detail": "Only 74% of devices are onboarded; 26% are unmonitored.", "remediation": "Onboard remaining endpoints via Intune/GPO."},
+        {"id": "MDE-02", "title": "Attack Surface Reduction rules in Block mode", "status": "fail", "severity": "high", "pillar": "Endpoints", "detail": "ASR rules are in Audit, not Block — no actual protection.", "remediation": "Move ASR rules to Block after validating audit data."},
+        {"id": "MDE-03", "title": "Tamper protection enabled", "status": "pass", "severity": "high", "pillar": "Endpoints", "detail": "Tamper protection on across the fleet.", "remediation": "Keep enabled; monitor exclusions."},
+        {"id": "MDE-04", "title": "Critical vulnerabilities remediated (TVM)", "status": "fail", "severity": "critical", "pillar": "Endpoints", "detail": "23 critical vulnerabilities open beyond SLA.", "remediation": "Prioritise patching of internet-facing and high-CVSS assets."},
+        {"id": "MDE-05", "title": "EDR in block mode", "status": "pass", "severity": "high", "pillar": "Endpoints", "detail": "EDR in block mode enabled.", "remediation": "Maintain; review block actions."},
+        {"id": "MDE-06", "title": "High-severity alerts triaged within SLA", "status": "fail", "severity": "high", "pillar": "Endpoints", "detail": "7 high-severity alerts open beyond SLA.", "remediation": "Define SOC triage SLAs and automate investigation."}
+      ]
+    },
+    {
+      "key": "mdo", "name": "Defender for Office 365", "icon": "📧", "category": "Apps",
+      "summary": {"Safe Attachments": "On", "Safe Links": "On", "Anti-phishing": "Partial", "Preset policy": "Standard", "Threats blocked/mo": 1240},
+      "controls": [
+        {"id": "MDO-01", "title": "Safe Attachments policy", "status": "pass", "severity": "high", "pillar": "Apps", "detail": "Safe Attachments enabled for all recipients.", "remediation": "Maintain; enable Dynamic Delivery."},
+        {"id": "MDO-02", "title": "Safe Links policy", "status": "pass", "severity": "high", "pillar": "Apps", "detail": "Safe Links enabled for email and Office apps.", "remediation": "Maintain; disable user click-through."},
+        {"id": "MDO-03", "title": "Anti-phishing impersonation protection", "status": "partial", "severity": "high", "pillar": "Apps", "detail": "Impersonation protection covers only some VIP mailboxes.", "remediation": "Add all executives and the domain to impersonation protection."},
+        {"id": "MDO-04", "title": "Preset security policies (Standard/Strict)", "status": "partial", "severity": "medium", "pillar": "Apps", "detail": "Standard preset applied to a subset of users.", "remediation": "Apply Standard/Strict preset to all users."},
+        {"id": "MDO-05", "title": "Quarantine & user reporting", "status": "pass", "severity": "medium", "pillar": "Apps", "detail": "Quarantine policies and user report button enabled.", "remediation": "Review quarantine release workflow."}
+      ]
+    },
+    {
+      "key": "mdca", "name": "Defender for Cloud Apps", "icon": "☁️", "category": "Apps",
+      "summary": {"Discovered apps": 340, "Unsanctioned": 210, "Risky OAuth apps": 14, "Session policies": 0, "Anomaly policies": "Partial"},
+      "controls": [
+        {"id": "MCA-01", "title": "Cloud app discovery (Shadow IT) enabled", "status": "fail", "severity": "high", "pillar": "Apps", "detail": "Continuous discovery not integrated with Defender for Endpoint.", "remediation": "Enable Cloud Discovery via MDE integration."},
+        {"id": "MCA-02", "title": "OAuth app governance", "status": "fail", "severity": "critical", "pillar": "Apps", "detail": "14 risky OAuth apps with high-privilege consent are ungoverned.", "remediation": "Review and revoke risky OAuth grants; require admin consent."},
+        {"id": "MCA-03", "title": "Anomaly detection policies", "status": "partial", "severity": "medium", "pillar": "Apps", "detail": "Default anomaly policies on; not tuned.", "remediation": "Tune impossible-travel and mass-download policies."},
+        {"id": "MCA-04", "title": "Session policies for risky access", "status": "fail", "severity": "medium", "pillar": "Apps", "detail": "No session controls (block download / read-only) for unmanaged devices.", "remediation": "Add session policies via Conditional Access App Control."},
+        {"id": "MCA-05", "title": "Unsanctioned apps governed", "status": "fail", "severity": "high", "pillar": "Apps", "detail": "210 unsanctioned apps in use; none tagged or blocked.", "remediation": "Triage discovered apps; sanction/unsanction and block high-risk."}
+      ]
+    },
+    {
+      "key": "mdi", "name": "Defender for Identity", "icon": "🆔", "category": "Infrastructure",
+      "summary": {"DC sensors": "3/7", "Lateral movement paths": 12, "Exposed credentials": 9, "Honeytokens": 0, "Identity alerts": 5},
+      "controls": [
+        {"id": "MDI-01", "title": "Sensors on all domain controllers", "status": "fail", "severity": "critical", "pillar": "Infrastructure", "detail": "Only 3 of 7 domain controllers have MDI sensors; blind spots remain.", "remediation": "Deploy sensors to all DCs and AD CS / AD FS servers."},
+        {"id": "MDI-02", "title": "Lateral movement paths remediated", "status": "fail", "severity": "high", "pillar": "Infrastructure", "detail": "12 lateral movement paths expose privileged accounts.", "remediation": "Remediate LMPs; restrict local admin and credential exposure."},
+        {"id": "MDI-03", "title": "Exposed credentials addressed", "status": "fail", "severity": "high", "pillar": "Identity", "detail": "9 accounts expose credentials in clear text on endpoints.", "remediation": "Remove cached/clear-text credentials; enforce Credential Guard."},
+        {"id": "MDI-04", "title": "Honeytoken accounts configured", "status": "fail", "severity": "medium", "pillar": "Identity", "detail": "No honeytoken (decoy) accounts to detect reconnaissance.", "remediation": "Configure honeytoken accounts in MDI."},
+        {"id": "MDI-05", "title": "Identity security alerts triaged", "status": "partial", "severity": "high", "pillar": "Identity", "detail": "5 identity alerts; triage is reactive and unmonitored.", "remediation": "Integrate MDI alerts into the SOC queue with SLAs."}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "org": "Northwind Synthetic Corp",
+  "domain": "northwind-synth.example",
+  "note": "100% SYNTHETIC data for demonstration. No real users, tenants, or PII.",
+  "users": [
+    {"id": "USR-001", "name": "Synthetic Admin Alpha", "role": "Global Administrator", "isAdmin": true,  "mfaEnabled": false, "lastSignInDays": 1,   "enabled": true},
+    {"id": "USR-002", "name": "Synthetic Admin Bravo", "role": "Global Administrator", "isAdmin": true,  "mfaEnabled": true,  "lastSignInDays": 3,   "enabled": true},
+    {"id": "USR-003", "name": "Synthetic Admin Charlie","role": "Global Administrator", "isAdmin": true,  "mfaEnabled": false, "lastSignInDays": 64,  "enabled": true},
+    {"id": "USR-004", "name": "Synthetic Admin Delta", "role": "Security Administrator","isAdmin": true,  "mfaEnabled": true,  "lastSignInDays": 5,   "enabled": true},
+    {"id": "USR-005", "name": "Synthetic User Echo",   "role": "Member",               "isAdmin": false, "mfaEnabled": true,  "lastSignInDays": 2,   "enabled": true},
+    {"id": "USR-006", "name": "Synthetic User Foxtrot","role": "Member",               "isAdmin": false, "mfaEnabled": false, "lastSignInDays": 1,   "enabled": true},
+    {"id": "USR-007", "name": "Synthetic User Golf",   "role": "Member",               "isAdmin": false, "mfaEnabled": false, "lastSignInDays": 120, "enabled": true},
+    {"id": "USR-008", "name": "Synthetic User Hotel",  "role": "Member",               "isAdmin": false, "mfaEnabled": true,  "lastSignInDays": 4,   "enabled": true},
+    {"id": "USR-009", "name": "Synthetic Guest India", "role": "Guest",                "isAdmin": false, "mfaEnabled": false, "lastSignInDays": 8,   "enabled": true},
+    {"id": "USR-010", "name": "Synthetic Svc Juliet",  "role": "Member",               "isAdmin": false, "mfaEnabled": false, "lastSignInDays": 0,   "enabled": true},
+    {"id": "USR-011", "name": "Synthetic User Kilo",   "role": "Member",               "isAdmin": false, "mfaEnabled": true,  "lastSignInDays": 6,   "enabled": true},
+    {"id": "USR-012", "name": "Synthetic User Lima",   "role": "Member",               "isAdmin": false, "mfaEnabled": false, "lastSignInDays": 200, "enabled": false}
+  ],
+  "roles": [
+    {"name": "Global Administrator",  "members": 3, "pimManaged": false},
+    {"name": "Security Administrator","members": 1, "pimManaged": false},
+    {"name": "Helpdesk Administrator","members": 1, "pimManaged": false}
+  ],
+  "conditionalAccess": [
+    {"name": "Require MFA for all users",                "state": "reportOnly", "users": "All",    "controls": ["mfa"]},
+    {"name": "Block legacy authentication",              "state": "disabled",   "users": "All",    "controls": ["block"]},
+    {"name": "Require compliant device for admins",      "state": "enabled",    "users": "Admins", "controls": ["compliantDevice"]},
+    {"name": "Require MFA for risky sign-ins",           "state": "reportOnly", "users": "All",    "controls": ["mfa"]},
+    {"name": "Block access from unmanaged locations",    "state": "disabled",   "users": "All",    "controls": ["block"]}
+  ],
+  "applications": [
+    {"name": "Synthetic CRM Connector",   "appId": "APP-001", "apiPermissions": ["Mail.Read", "Directory.ReadWrite.All", "User.ReadWrite.All"], "isHighRisk": true,  "secretExpiringDays": 11},
+    {"name": "Synthetic Reporting Bot",   "appId": "APP-002", "apiPermissions": ["Reports.Read.All"],                                           "isHighRisk": false, "secretExpiringDays": 240},
+    {"name": "Synthetic Backup Agent",    "appId": "APP-003", "apiPermissions": ["Files.ReadWrite.All", "Sites.FullControl.All"],               "isHighRisk": true,  "secretExpiringDays": 400},
+    {"name": "Synthetic HR Portal",       "appId": "APP-004", "apiPermissions": ["User.Read"],                                                  "isHighRisk": false, "secretExpiringDays": 90},
+    {"name": "Synthetic Legacy Sync",     "appId": "APP-005", "apiPermissions": [],                                                             "isHighRisk": false, "secretExpiringDays": 6}
+  ],
+  "devices": [
+    {"id": "DEV-001", "os": "Windows", "compliant": true,  "managed": true},
+    {"id": "DEV-002", "os": "Windows", "compliant": false, "managed": true},
+    {"id": "DEV-003", "os": "macOS",   "compliant": false, "managed": false},
+    {"id": "DEV-004", "os": "iOS",     "compliant": true,  "managed": true},
+    {"id": "DEV-005", "os": "Android", "compliant": false, "managed": false}
+  ],
+  "authMethods": {
+    "mfaRegisteredPct": 50,
+    "fido2Enabled": false,
+    "passwordlessEnabled": false,
+    "identityProtectionEnabled": false,
+    "pimEnabled": false,
+    "accessReviewsEnabled": false
+  },
+  "licensing": {"plan": "Microsoft 365 E5 (synthetic)", "includesEntraP2": true}
+}
